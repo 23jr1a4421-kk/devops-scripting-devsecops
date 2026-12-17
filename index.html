@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SysPulse — System Health Check & DevSecOps App</title>
+  <title>Automated Health Check System</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -33,8 +33,8 @@
     body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; transition: background 0.2s, color 0.2s; }
 
     /* Sidebar Navigation */
-    .sidebar { width: 250px; background: var(--sidebar); border-right: 1px solid var(--border); padding: 1.5rem 1rem; display: flex; flex-direction: column; gap: 0.4rem; }
-    .brand { font-size: 1.2rem; font-weight: 800; color: var(--accent); margin-bottom: 1.25rem; padding: 0 0.75rem; display: flex; align-items: center; gap: 0.5rem; }
+    .sidebar { width: 260px; background: var(--sidebar); border-right: 1px solid var(--border); padding: 1.5rem 1rem; display: flex; flex-direction: column; gap: 0.4rem; }
+    .brand { font-size: 1.05rem; font-weight: 800; color: var(--accent); margin-bottom: 1.25rem; padding: 0 0.5rem; display: flex; align-items: center; gap: 0.5rem; line-height: 1.3; }
     .brand span { color: var(--heading); }
     .nav-btn { background: transparent; border: none; color: var(--muted); text-align: left; padding: 0.75rem 1rem; border-radius: 8px; cursor: pointer; font-size: 0.92rem; font-weight: 600; transition: 0.2s; }
     .nav-btn:hover { background: var(--border); color: var(--heading); }
@@ -112,7 +112,7 @@
 </head>
 <body>
   <aside class="sidebar">
-    <div class="brand">🩺 <span>SysPulse</span></div>
+    <div class="brand">🩺 <span>Automated Health Check System</span></div>
     <button class="nav-btn active" onclick="showPage('overview', this)">📊 Health Dashboard</button>
     <button class="nav-btn" onclick="showPage('disk', this)">💾 Disk & Storage</button>
     <button class="nav-btn" onclick="showPage('compute', this)">⚡ CPU & Memory</button>
@@ -128,7 +128,7 @@
   <main class="main">
     <div class="topbar">
       <div>
-        <h1>System Health Check App</h1>
+        <h1>Automated Health Check System</h1>
         <p class="subtitle">Automated Linux diagnostics, Docker container health & Trivy CI/CD status</p>
       </div>
       <div class="controls">
@@ -258,153 +258,6 @@ USAGE=$(df / | grep / | awk '{ print $5 }' | sed 's/%//g')
 
 echo "=== System Health Check: $(date) ==="
 if [ "$USAGE" -gt "$THRESHOLD" ]; then
-  echo "ALERT: Disk usage is at ${USAGE}% (Threshold: ${THRESHOLD}%)"
+  echo "ALERT: Disk usage is at ${USAGE}\% (Threshold:${THRESHOLD}%)"
 else
   echo "OK: Disk usage is healthy at ${USAGE}%"
-fi</pre>
-      <button class="btn" onclick="copyCode()">Copy Bash Script</button>
-    </section>
-  </main>
-
-  <script>
-    let currentDisk = 64, currentCpu = 28, currentRam = 52;
-    let threshold = 80;
-    let autoTimer = null;
-    let logFilter = 'ALL';
-
-    const logs = [
-      { level: 'INFO', time: 'System', text: 'Initializing SysPulse Health Check Agent...' },
-      { level: 'OK', time: 'System', text: 'Root disk usage (/) is at 64% (Threshold: 80%)' },
-      { level: 'WARN', time: 'System', text: '/var/log partition reached 78% — log rotation recommended' },
-      { level: 'OK', time: 'System', text: 'Memory utilization healthy at 52% (2.1 GB / 4.0 GB)' },
-      { level: 'OK', time: 'System', text: 'Docker container nginx:alpine is running smoothly' },
-      { level: 'OK', time: 'CI/CD', text: 'Trivy scan passed with 0 CRITICAL vulnerabilities' }
-    ];
-
-    function showPage(id, btn) {
-      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById(id).classList.add('active');
-      btn.classList.add('active');
-    }
-
-    function updateThreshold(val) {
-      threshold = Number(val);
-      document.getElementById('thresholdVal').innerText = threshold;
-      document.getElementById('diskLimitTxt').innerText = threshold;
-      evaluateAlerts();
-    }
-
-    function evaluateAlerts() {
-      const bar = document.getElementById('ov-disk-bar');
-      const badge = document.getElementById('overallBadge');
-      const modBadge = document.getElementById('diskModuleBadge');
-      const modMsg = document.getElementById('diskModuleMsg');
-
-      if (currentDisk > threshold) {
-        bar.className = 'bar-fill fill-danger';
-        badge.className = 'badge badge-danger';
-        badge.innerText = `▲ DISK ALERT (>${threshold}%)`;
-        modBadge.className = 'badge badge-danger';
-        modBadge.innerText = 'Alert';
-        modMsg.innerText = `Exceeded ${threshold}% alert limit!`;
-      } else {
-        bar.className = 'bar-fill fill-ok';
-        badge.className = 'badge badge-ok';
-        badge.innerText = '● ALL SYSTEMS HEALTHY';
-        modBadge.className = 'badge badge-ok';
-        modBadge.innerText = 'Healthy';
-        modMsg.innerText = `Below ${threshold}% alert limit`;
-      }
-    }
-
-    function runHealthCheck() {
-      currentDisk = Math.floor(Math.random() * 42) + 48; // 48-89%
-      currentCpu = Math.floor(Math.random() * 45) + 15;  // 15-59%
-      currentRam = Math.floor(Math.random() * 35) + 38;  // 38-72%
-      const now = new Date().toLocaleTimeString();
-
-      document.getElementById('ov-disk').innerText = currentDisk + '%';
-      document.getElementById('ov-disk-bar').style.width = currentDisk + '%';
-      document.getElementById('ov-cpu').innerText = currentCpu + '%';
-      document.getElementById('ov-cpu-bar').style.width = currentCpu + '%';
-      document.getElementById('cpuLoad').innerText = (currentCpu / 60).toFixed(2);
-      document.getElementById('ov-ram').innerText = currentRam + '%';
-      document.getElementById('ov-ram-bar').style.width = currentRam + '%';
-      document.getElementById('ramUsed').innerText = ((currentRam / 100) * 4).toFixed(1);
-
-      ['ts-1', 'ts-2', 'ts-3', 'ts-4'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.innerText = now;
-      });
-
-      evaluateAlerts();
-
-      if (currentDisk > threshold) {
-        logs.push({ level: 'ALERT', time: now, text: `Disk usage spiked to ${currentDisk}% (Limit: ${threshold}%)!` });
-      } else {
-        logs.push({ level: 'OK', time: now, text: `Check passed — Disk: ${currentDisk}%, CPU: ${currentCpu}%, RAM: ${currentRam}%` });
-      }
-      renderLogs();
-    }
-
-    function setLogFilter(level, btn) {
-      logFilter = level;
-      document.querySelectorAll('.filter-bar .btn').forEach(b => b.classList.remove('btn-active'));
-      btn.classList.add('btn-active');
-      renderLogs();
-    }
-
-    function renderLogs() {
-      const q = document.getElementById('logSearch').value.toLowerCase();
-      const box = document.getElementById('logBox');
-      const filtered = logs.filter(l => {
-        const matchLevel = logFilter === 'ALL' || l.level === logFilter;
-        const matchQuery = l.text.toLowerCase().includes(q) || l.level.toLowerCase().includes(q);
-        return matchLevel && matchQuery;
-      });
-      box.innerHTML = filtered.map(l => {
-        const cls = l.level === 'ALERT' ? 'log-danger' : l.level === 'WARN' ? 'log-warn' : l.level === 'INFO' ? 'log-info' : 'log-ok';
-        return `<div class="${cls}">[${l.time}] [${l.level}] ${l.text}</div>`;
-      }).join('') || '<div class="log-info">No matching logs found.</div>';
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function toggleAutoRefresh() {
-      const btn = document.getElementById('autoBtn');
-      if (autoTimer) {
-        clearInterval(autoTimer);
-        autoTimer = null;
-        btn.innerText = '⏱ Auto: OFF';
-        btn.classList.remove('btn-active');
-      } else {
-        runHealthCheck();
-        autoTimer = setInterval(runHealthCheck, 3000);
-        btn.innerText = '⏱ Auto: ON (3s)';
-        btn.classList.add('btn-active');
-      }
-    }
-
-    function toggleTheme() {
-      document.body.classList.toggle('light');
-      document.getElementById('themeBtn').innerText = document.body.classList.contains('light') ? '🌙 Dark' : '☀️ Light';
-    }
-
-    function downloadReport() {
-      const report = `=== SysPulse Health Check Report ===\nGenerated: ${new Date().toLocaleString()}\nDisk Usage (/): ${currentDisk}% (Threshold: ${threshold}%)\nCPU Load: ${currentCpu}%\nMemory Usage: ${currentRam}%\nTrivy Security Scan: PASS (0 Critical CVEs)\nStatus: ${currentDisk > threshold ? 'ALERT' : 'HEALTHY'}\n`;
-      const blob = new Blob([report], { type: 'text/plain' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'syspulse-health-report.txt';
-      a.click();
-    }
-
-    function copyCode() {
-      navigator.clipboard.writeText(document.getElementById('codeBlock').innerText);
-      alert('health_check.sh copied to clipboard!');
-    }
-
-    renderLogs();
-  </script>
-</body>
-</html>
