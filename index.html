@@ -5,68 +5,105 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SysPulse — System Health Check & DevSecOps App</title>
   <style>
+    :root {
+      --bg: #0b1120;
+      --sidebar: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #e2e8f0;
+      --heading: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-text: #0f172a;
+      --code-bg: #0f172a;
+    }
+    body.light {
+      --bg: #f1f5f9;
+      --sidebar: #ffffff;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #1e293b;
+      --heading: #0f172a;
+      --muted: #64748b;
+      --accent: #0284c7;
+      --accent-text: #ffffff;
+      --code-bg: #0f172a;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: system-ui, -apple-system, sans-serif; background: #0b1120; color: #e2e8f0; display: flex; min-height: 100vh; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; transition: background 0.2s, color 0.2s; }
 
     /* Sidebar Navigation */
-    .sidebar { width: 250px; background: #0f172a; border-right: 1px solid #1e293b; padding: 1.5rem 1rem; display: flex; flex-direction: column; gap: 0.4rem; }
-    .brand { font-size: 1.2rem; font-weight: 800; color: #38bdf8; margin-bottom: 1.25rem; padding: 0 0.75rem; display: flex; align-items: center; gap: 0.5rem; }
-    .brand span { color: #f8fafc; }
-    .nav-btn { background: transparent; border: none; color: #94a3b8; text-align: left; padding: 0.75rem 1rem; border-radius: 8px; cursor: pointer; font-size: 0.92rem; font-weight: 600; transition: 0.2s; }
-    .nav-btn:hover { background: #1e293b; color: #f8fafc; }
-    .nav-btn.active { background: #38bdf8; color: #0f172a; }
-    .sidebar-footer { margin-top: auto; padding: 1rem 0.75rem 0; border-top: 1px solid #1e293b; font-size: 0.8rem; color: #64748b; }
-    .sidebar-footer a { color: #38bdf8; text-decoration: none; font-weight: 600; }
+    .sidebar { width: 250px; background: var(--sidebar); border-right: 1px solid var(--border); padding: 1.5rem 1rem; display: flex; flex-direction: column; gap: 0.4rem; }
+    .brand { font-size: 1.2rem; font-weight: 800; color: var(--accent); margin-bottom: 1.25rem; padding: 0 0.75rem; display: flex; align-items: center; gap: 0.5rem; }
+    .brand span { color: var(--heading); }
+    .nav-btn { background: transparent; border: none; color: var(--muted); text-align: left; padding: 0.75rem 1rem; border-radius: 8px; cursor: pointer; font-size: 0.92rem; font-weight: 600; transition: 0.2s; }
+    .nav-btn:hover { background: var(--border); color: var(--heading); }
+    .nav-btn.active { background: var(--accent); color: var(--accent-text); }
+    .sidebar-footer { margin-top: auto; padding: 1rem 0.75rem 0; border-top: 1px solid var(--border); font-size: 0.8rem; color: var(--muted); }
+    .sidebar-footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
 
     /* Main Content */
     .main { flex: 1; padding: 2rem; overflow-y: auto; }
-    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.75rem; padding-bottom: 1rem; border-bottom: 1px solid #1e293b; }
-    .page { display: none; max-width: 960px; }
+    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+    .controls { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+    .page { display: none; max-width: 980px; }
     .page.active { display: block; animation: fadeIn 0.25s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-    h1 { font-size: 1.75rem; color: #f8fafc; }
-    .subtitle { color: #94a3b8; font-size: 0.92rem; margin-top: 0.25rem; }
-    .badge { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
-    .badge-ok { background: #16a34a22; color: #4ade80; border: 1px solid #16a34a55; }
-    .badge-warn { background: #d9770622; color: #fbbf24; border: 1px solid #d9770655; }
-    .badge-info { background: #38bdf822; color: #38bdf8; border: 1px solid #38bdf855; }
+    h1 { font-size: 1.7rem; color: var(--heading); }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 0.25rem; }
+    .badge { display: inline-block; padding: 0.28rem 0.75rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+    .badge-ok { background: #16a34a22; color: #22c55e; border: 1px solid #16a34a55; }
+    .badge-warn { background: #d9770622; color: #f59e0b; border: 1px solid #d9770655; }
+    .badge-danger { background: #ef444422; color: #ef4444; border: 1px solid #ef444455; }
+    .badge-info { background: #38bdf822; color: var(--accent); border: 1px solid #38bdf855; }
 
-    .btn { background: #38bdf8; color: #0f172a; padding: 0.6rem 1.15rem; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 0.88rem; border: none; cursor: pointer; transition: 0.2s; }
-    .btn:hover { background: #7dd3fc; }
-    .btn-outline { background: transparent; color: #38bdf8; border: 1px solid #38bdf8; }
-    .btn-outline:hover { background: #38bdf815; }
+    .btn { background: var(--accent); color: var(--accent-text); padding: 0.55rem 1rem; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 0.85rem; border: none; cursor: pointer; transition: 0.2s; }
+    .btn:hover { opacity: 0.9; }
+    .btn-outline { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+    .btn-outline:hover { background: #38bdf818; }
+    .btn-sm { padding: 0.4rem 0.8rem; font-size: 0.8rem; }
+    .btn-active { background: var(--accent); color: var(--accent-text); }
 
     /* Cards & Grid */
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
-    .card { background: #1e293b; padding: 1.25rem; border-radius: 12px; border: 1px solid #334155; }
-    .card h3 { color: #94a3b8; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.5rem; }
-    .card .stat { font-size: 1.75rem; font-weight: 800; color: #f8fafc; margin-bottom: 0.35rem; }
-    .card p { font-size: 0.82rem; color: #94a3b8; }
+    .card { background: var(--card); padding: 1.25rem; border-radius: 12px; border: 1px solid var(--border); }
+    .card h3 { color: var(--muted); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.5rem; }
+    .card .stat { font-size: 1.75rem; font-weight: 800; color: var(--heading); margin-bottom: 0.3rem; }
+    .card p { font-size: 0.82rem; color: var(--muted); }
+
+    /* Threshold Slider Card */
+    .slider-card { background: var(--card); padding: 1.15rem 1.25rem; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 1.5rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+    .slider-card input[type="range"] { width: 220px; accent-color: var(--accent); cursor: pointer; }
 
     /* Progress Bars */
-    .bar-bg { width: 100%; height: 8px; background: #0f172a; border-radius: 999px; overflow: hidden; margin-top: 0.65rem; }
+    .bar-bg { width: 100%; height: 8px; background: var(--bg); border-radius: 999px; overflow: hidden; margin-top: 0.65rem; border: 1px solid var(--border); }
     .bar-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease; }
     .fill-ok { background: #22c55e; }
     .fill-warn { background: #f59e0b; }
     .fill-danger { background: #ef4444; }
 
     /* Tables */
-    .table-wrap { background: #1e293b; border-radius: 12px; border: 1px solid #334155; overflow-x: auto; margin-bottom: 1.5rem; }
+    .table-wrap { background: var(--card); border-radius: 12px; border: 1px solid var(--border); overflow-x: auto; margin-bottom: 1.5rem; }
     table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem; }
-    th, td { padding: 0.9rem 1.15rem; border-bottom: 1px solid #334155; }
-    th { background: #0f172a; color: #94a3b8; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    th, td { padding: 0.85rem 1.1rem; border-bottom: 1px solid var(--border); }
+    th { background: var(--bg); color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
     tr:last-child td { border-bottom: none; }
 
+    /* Filter Bar */
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; align-items: center; }
+    .search-input { flex: 1; min-width: 180px; padding: 0.5rem 0.85rem; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 0.88rem; }
+
     /* Logs & Code */
-    .log-box, pre { background: #0f172a; border: 1px solid #334155; padding: 1.25rem; border-radius: 10px; font-family: ui-monospace, monospace; font-size: 0.86rem; line-height: 1.7; overflow-x: auto; margin-bottom: 1rem; }
+    .log-box, pre { background: var(--code-bg); color: #e2e8f0; border: 1px solid var(--border); padding: 1.25rem; border-radius: 10px; font-family: ui-monospace, monospace; font-size: 0.85rem; line-height: 1.7; overflow-x: auto; margin-bottom: 1rem; max-height: 360px; overflow-y: auto; }
     .log-ok { color: #4ade80; }
     .log-warn { color: #fbbf24; }
+    .log-danger { color: #f87171; }
     .log-info { color: #38bdf8; }
 
     @media (max-width: 760px) {
       body { flex-direction: column; }
-      .sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; border-right: none; border-bottom: 1px solid #1e293b; padding: 1rem; }
+      .sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; border-right: none; border-bottom: 1px solid var(--border); padding: 1rem; }
       .brand { width: 100%; margin-bottom: 0.5rem; }
       .sidebar-footer { display: none; }
       .main { padding: 1.25rem; }
@@ -94,36 +131,47 @@
         <h1>System Health Check App</h1>
         <p class="subtitle">Automated Linux diagnostics, Docker container health & Trivy CI/CD status</p>
       </div>
-      <div style="display:flex; gap:0.6rem; align-items:center;">
+      <div class="controls">
         <span class="badge badge-ok" id="overallBadge">● ALL SYSTEMS HEALTHY</span>
-        <button class="btn" onclick="runHealthCheck()">↻ Run Health Check</button>
+        <button class="btn btn-outline btn-sm" id="autoBtn" onclick="toggleAutoRefresh()">⏱ Auto: OFF</button>
+        <button class="btn btn-outline btn-sm" onclick="toggleTheme()" id="themeBtn">☀️ Light</button>
+        <button class="btn btn-outline btn-sm" onclick="downloadReport()">⬇ Report</button>
+        <button class="btn btn-sm" onclick="runHealthCheck()">↻ Run Check</button>
       </div>
     </div>
 
     <!-- 1. Overview Dashboard -->
     <section id="overview" class="page active">
+      <div class="slider-card">
+        <div>
+          <strong style="color:var(--heading);">Disk Alert Threshold: <span id="thresholdVal">80</span>%</strong>
+          <p class="subtitle">Drag slider to test real-time alert triggers on the dashboard</p>
+        </div>
+        <input type="range" id="thresholdSlider" min="50" max="95" value="80" oninput="updateThreshold(this.value)" />
+      </div>
+
       <div class="grid">
         <div class="card">
           <h3>Disk Usage (/)</h3>
           <div class="stat" id="ov-disk">64%</div>
-          <p>Threshold: 80% max</p>
+          <p>Alert Limit: <span id="diskLimitTxt">80</span>% max</p>
           <div class="bar-bg"><div class="bar-fill fill-ok" id="ov-disk-bar" style="width:64%"></div></div>
         </div>
         <div class="card">
           <h3>CPU Load</h3>
           <div class="stat" id="ov-cpu">28%</div>
-          <p>2 vCPU • Load Avg: 0.42</p>
+          <p>2 vCPU • Load Avg: <span id="cpuLoad">0.42</span></p>
           <div class="bar-bg"><div class="bar-fill fill-ok" id="ov-cpu-bar" style="width:28%"></div></div>
         </div>
         <div class="card">
           <h3>Memory (RAM)</h3>
           <div class="stat" id="ov-ram">52%</div>
-          <p>2.1 GB / 4.0 GB used</p>
+          <p><span id="ramUsed">2.1</span> GB / 4.0 GB used</p>
           <div class="bar-bg"><div class="bar-fill fill-ok" id="ov-ram-bar" style="width:52%"></div></div>
         </div>
         <div class="card">
           <h3>Security Scan (Trivy)</h3>
-          <div class="stat" style="color:#4ade80;">PASS</div>
+          <div class="stat" style="color:#22c55e;">PASS</div>
           <p>0 Critical CVEs • GitHub CI</p>
           <div class="bar-bg"><div class="bar-fill fill-ok" style="width:100%"></div></div>
         </div>
@@ -133,7 +181,7 @@
         <table>
           <thead><tr><th>Checkup Module</th><th>Status</th><th>Last Checked</th><th>Details</th></tr></thead>
           <tbody>
-            <tr><td>Root Filesystem (<code>/</code>)</td><td><span class="badge badge-ok">Healthy</span></td><td id="ts-1">Just now</td><td>Below 80% alert limit</td></tr>
+            <tr><td>Root Filesystem (<code>/</code>)</td><td><span class="badge badge-ok" id="diskModuleBadge">Healthy</span></td><td id="ts-1">Just now</td><td id="diskModuleMsg">Below 80% alert limit</td></tr>
             <tr><td>Nginx Container</td><td><span class="badge badge-ok">Running</span></td><td id="ts-2">Just now</td><td><code>nginx:alpine</code> active</td></tr>
             <tr><td>Trivy Security Gate</td><td><span class="badge badge-ok">Verified</span></td><td id="ts-3">CI Push</td><td>HIGH/CRITICAL scan passed</td></tr>
             <tr><td>System Uptime</td><td><span class="badge badge-info">14d 06h</span></td><td id="ts-4">Live</td><td>No unexpected reboots</td></tr>
@@ -148,7 +196,7 @@
         <table>
           <thead><tr><th>Mount Point</th><th>Total</th><th>Used</th><th>Available</th><th>Usage</th><th>Alert Status</th></tr></thead>
           <tbody>
-            <tr><td><code>/</code> (Root)</td><td>50 GB</td><td>32 GB</td><td>18 GB</td><td>64%</td><td><span class="badge badge-ok">OK (<80%)</span></td></tr>
+            <tr><td><code>/</code> (Root)</td><td>50 GB</td><td>32 GB</td><td>18 GB</td><td>64%</td><td><span class="badge badge-ok">OK</span></td></tr>
             <tr><td><code>/var/log</code></td><td>20 GB</td><td>15.6 GB</td><td>4.4 GB</td><td>78%</td><td><span class="badge badge-warn">Warning</span></td></tr>
             <tr><td><code>/home</code></td><td>100 GB</td><td>41 GB</td><td>59 GB</td><td>41%</td><td><span class="badge badge-ok">OK</span></td></tr>
             <tr><td><code>/tmp</code></td><td>10 GB</td><td>1.2 GB</td><td>8.8 GB</td><td>12%</td><td><span class="badge badge-ok">OK</span></td></tr>
@@ -180,24 +228,24 @@
     <!-- 4. Services & Docker -->
     <section id="services" class="page">
       <div class="grid">
-        <div class="card"><h3>nginx:alpine</h3><div class="stat" style="color:#4ade80;">UP</div><p>Port 80 • Web server healthy</p></div>
-        <div class="card"><h3>docker.service</h3><div class="stat" style="color:#4ade80;">ACTIVE</div><p>Container engine running</p></div>
-        <div class="card"><h3>cron.service</h3><div class="stat" style="color:#4ade80;">ACTIVE</div><p>Scheduled health checks on</p></div>
-        <div class="card"><h3>GitHub Actions CI</h3><div class="stat" style="color:#4ade80;">PASS</div><p>Auto-build & Trivy scan</p></div>
+        <div class="card"><h3>nginx:alpine</h3><div class="stat" style="color:#22c55e;">UP</div><p>Port 80 • Web server healthy</p></div>
+        <div class="card"><h3>docker.service</h3><div class="stat" style="color:#22c55e;">ACTIVE</div><p>Container engine running</p></div>
+        <div class="card"><h3>cron.service</h3><div class="stat" style="color:#22c55e;">ACTIVE</div><p>Scheduled health checks on</p></div>
+        <div class="card"><h3>GitHub Actions CI</h3><div class="stat" style="color:#22c55e;">PASS</div><p>Auto-build & Trivy scan</p></div>
       </div>
       <a class="btn btn-outline" href="https://github.com/23jr1a4421-kk/devops-scripting-devsecops/actions" target="_blank">View Live GitHub Actions Pipeline →</a>
     </section>
 
-    <!-- 5. Checkup Logs -->
+    <!-- 5. Checkup Logs with Search & Filter -->
     <section id="logs" class="page">
-      <div class="log-box" id="logBox">
-        <div class="log-info">[INFO] Initializing SysPulse Health Check Agent...</div>
-        <div class="log-ok">[OK] Root disk usage (/) is at 64% (Threshold: 80%)</div>
-        <div class="log-warn">[WARN] /var/log partition reached 78% — log rotation recommended</div>
-        <div class="log-ok">[OK] Memory utilization healthy at 52% (2.1 GB / 4.0 GB)</div>
-        <div class="log-ok">[OK] Docker container nginx:alpine is running smoothly</div>
-        <div class="log-ok">[OK] Trivy CI/CD scan passed with 0 CRITICAL vulnerabilities</div>
+      <div class="filter-bar">
+        <input type="text" class="search-input" id="logSearch" placeholder="Search logs (e.g. disk, trivy, nginx)..." oninput="renderLogs()" />
+        <button class="btn btn-outline btn-sm btn-active" onclick="setLogFilter('ALL', this)">ALL</button>
+        <button class="btn btn-outline btn-sm" onclick="setLogFilter('OK', this)">OK</button>
+        <button class="btn btn-outline btn-sm" onclick="setLogFilter('WARN', this)">WARN</button>
+        <button class="btn btn-outline btn-sm" onclick="setLogFilter('ALERT', this)">ALERT</button>
       </div>
+      <div class="log-box" id="logBox"></div>
       <button class="btn" onclick="runHealthCheck()">Simulate New Checkup Log</button>
     </section>
 
@@ -219,6 +267,20 @@ fi</pre>
   </main>
 
   <script>
+    let currentDisk = 64, currentCpu = 28, currentRam = 52;
+    let threshold = 80;
+    let autoTimer = null;
+    let logFilter = 'ALL';
+
+    const logs = [
+      { level: 'INFO', time: 'System', text: 'Initializing SysPulse Health Check Agent...' },
+      { level: 'OK', time: 'System', text: 'Root disk usage (/) is at 64% (Threshold: 80%)' },
+      { level: 'WARN', time: 'System', text: '/var/log partition reached 78% — log rotation recommended' },
+      { level: 'OK', time: 'System', text: 'Memory utilization healthy at 52% (2.1 GB / 4.0 GB)' },
+      { level: 'OK', time: 'System', text: 'Docker container nginx:alpine is running smoothly' },
+      { level: 'OK', time: 'CI/CD', text: 'Trivy scan passed with 0 CRITICAL vulnerabilities' }
+    ];
+
     function showPage(id, btn) {
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -226,47 +288,123 @@ fi</pre>
       btn.classList.add('active');
     }
 
-    function runHealthCheck() {
-      const disk = Math.floor(Math.random() * 35) + 52; // 52-86%
-      const cpu = Math.floor(Math.random() * 45) + 15;  // 15-59%
-      const ram = Math.floor(Math.random() * 30) + 42;  // 42-71%
-      const now = new Date().toLocaleTimeString();
+    function updateThreshold(val) {
+      threshold = Number(val);
+      document.getElementById('thresholdVal').innerText = threshold;
+      document.getElementById('diskLimitTxt').innerText = threshold;
+      evaluateAlerts();
+    }
 
-      document.getElementById('ov-disk').innerText = disk + '%';
-      document.getElementById('ov-disk-bar').style.width = disk + '%';
-      document.getElementById('ov-disk-bar').className = 'bar-fill ' + (disk > 80 ? 'fill-danger' : 'fill-ok');
-
-      document.getElementById('ov-cpu').innerText = cpu + '%';
-      document.getElementById('ov-cpu-bar').style.width = cpu + '%';
-
-      document.getElementById('ov-ram').innerText = ram + '%';
-      document.getElementById('ov-ram-bar').style.width = ram + '%';
-
+    function evaluateAlerts() {
+      const bar = document.getElementById('ov-disk-bar');
       const badge = document.getElementById('overallBadge');
-      if (disk > 80) {
-        badge.className = 'badge badge-warn';
-        badge.innerText = '▲ DISK ALERT (>80%)';
+      const modBadge = document.getElementById('diskModuleBadge');
+      const modMsg = document.getElementById('diskModuleMsg');
+
+      if (currentDisk > threshold) {
+        bar.className = 'bar-fill fill-danger';
+        badge.className = 'badge badge-danger';
+        badge.innerText = `▲ DISK ALERT (>${threshold}%)`;
+        modBadge.className = 'badge badge-danger';
+        modBadge.innerText = 'Alert';
+        modMsg.innerText = `Exceeded ${threshold}% alert limit!`;
       } else {
+        bar.className = 'bar-fill fill-ok';
         badge.className = 'badge badge-ok';
         badge.innerText = '● ALL SYSTEMS HEALTHY';
+        modBadge.className = 'badge badge-ok';
+        modBadge.innerText = 'Healthy';
+        modMsg.innerText = `Below ${threshold}% alert limit`;
       }
+    }
+
+    function runHealthCheck() {
+      currentDisk = Math.floor(Math.random() * 42) + 48; // 48-89%
+      currentCpu = Math.floor(Math.random() * 45) + 15;  // 15-59%
+      currentRam = Math.floor(Math.random() * 35) + 38;  // 38-72%
+      const now = new Date().toLocaleTimeString();
+
+      document.getElementById('ov-disk').innerText = currentDisk + '%';
+      document.getElementById('ov-disk-bar').style.width = currentDisk + '%';
+      document.getElementById('ov-cpu').innerText = currentCpu + '%';
+      document.getElementById('ov-cpu-bar').style.width = currentCpu + '%';
+      document.getElementById('cpuLoad').innerText = (currentCpu / 60).toFixed(2);
+      document.getElementById('ov-ram').innerText = currentRam + '%';
+      document.getElementById('ov-ram-bar').style.width = currentRam + '%';
+      document.getElementById('ramUsed').innerText = ((currentRam / 100) * 4).toFixed(1);
 
       ['ts-1', 'ts-2', 'ts-3', 'ts-4'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.innerText = now;
       });
 
-      const logBox = document.getElementById('logBox');
-      const statusClass = disk > 80 ? 'log-warn' : 'log-ok';
-      const statusText = disk > 80 ? `[ALERT] Disk usage spiked to ${disk}% (>80% threshold!)` : `[OK] Check passed — Disk: ${disk}%, CPU: ${cpu}%, RAM: ${ram}%`;
-      logBox.innerHTML += `<div class="${statusClass}">[${now}] ${statusText}</div>`;
-      logBox.scrollTop = logBox.scrollHeight;
+      evaluateAlerts();
+
+      if (currentDisk > threshold) {
+        logs.push({ level: 'ALERT', time: now, text: `Disk usage spiked to ${currentDisk}% (Limit: ${threshold}%)!` });
+      } else {
+        logs.push({ level: 'OK', time: now, text: `Check passed — Disk: ${currentDisk}%, CPU: ${currentCpu}%, RAM: ${currentRam}%` });
+      }
+      renderLogs();
+    }
+
+    function setLogFilter(level, btn) {
+      logFilter = level;
+      document.querySelectorAll('.filter-bar .btn').forEach(b => b.classList.remove('btn-active'));
+      btn.classList.add('btn-active');
+      renderLogs();
+    }
+
+    function renderLogs() {
+      const q = document.getElementById('logSearch').value.toLowerCase();
+      const box = document.getElementById('logBox');
+      const filtered = logs.filter(l => {
+        const matchLevel = logFilter === 'ALL' || l.level === logFilter;
+        const matchQuery = l.text.toLowerCase().includes(q) || l.level.toLowerCase().includes(q);
+        return matchLevel && matchQuery;
+      });
+      box.innerHTML = filtered.map(l => {
+        const cls = l.level === 'ALERT' ? 'log-danger' : l.level === 'WARN' ? 'log-warn' : l.level === 'INFO' ? 'log-info' : 'log-ok';
+        return `<div class="${cls}">[${l.time}] [${l.level}] ${l.text}</div>`;
+      }).join('') || '<div class="log-info">No matching logs found.</div>';
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function toggleAutoRefresh() {
+      const btn = document.getElementById('autoBtn');
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+        btn.innerText = '⏱ Auto: OFF';
+        btn.classList.remove('btn-active');
+      } else {
+        runHealthCheck();
+        autoTimer = setInterval(runHealthCheck, 3000);
+        btn.innerText = '⏱ Auto: ON (3s)';
+        btn.classList.add('btn-active');
+      }
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('light');
+      document.getElementById('themeBtn').innerText = document.body.classList.contains('light') ? '🌙 Dark' : '☀️ Light';
+    }
+
+    function downloadReport() {
+      const report = `=== SysPulse Health Check Report ===\nGenerated: ${new Date().toLocaleString()}\nDisk Usage (/): ${currentDisk}% (Threshold: ${threshold}%)\nCPU Load: ${currentCpu}%\nMemory Usage: ${currentRam}%\nTrivy Security Scan: PASS (0 Critical CVEs)\nStatus: ${currentDisk > threshold ? 'ALERT' : 'HEALTHY'}\n`;
+      const blob = new Blob([report], { type: 'text/plain' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'syspulse-health-report.txt';
+      a.click();
     }
 
     function copyCode() {
       navigator.clipboard.writeText(document.getElementById('codeBlock').innerText);
       alert('health_check.sh copied to clipboard!');
     }
+
+    renderLogs();
   </script>
 </body>
 </html>
