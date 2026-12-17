@@ -3,68 +3,128 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DevSecOps & System Health Dashboard</title>
+  <title>DevSecOps Monitor App</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: system-ui, -apple-system, sans-serif; background: #0b1120; color: #e2e8f0; line-height: 1.6; padding: 2rem 1rem; }
-    .container { max-width: 900px; margin: 0 auto; }
-    header { text-align: center; padding: 2rem 1rem; background: #1e293b; border-radius: 16px; border: 1px solid #334155; margin-bottom: 1.5rem; }
-    .badge { display: inline-block; background: #16a34a; color: #fff; padding: 0.35rem 1rem; border-radius: 999px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem; }
-    h1 { font-size: 1.9rem; margin-bottom: 0.5rem; color: #f8fafc; }
-    header p { color: #94a3b8; max-width: 600px; margin: 0 auto 1.25rem; }
-    .btn { display: inline-block; padding: 0.65rem 1.25rem; border-radius: 8px; text-decoration: none; font-weight: 600; margin: 0.25rem; font-size: 0.9rem; }
-    .btn-primary { background: #38bdf8; color: #0f172a; }
-    .btn-secondary { background: #334155; color: #f8fafc; border: 1px solid #475569; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
-    .card { background: #1e293b; padding: 1.5rem; border-radius: 12px; border: 1px solid #334155; }
-    .card h2 { font-size: 1.1rem; color: #38bdf8; margin-bottom: 0.5rem; }
-    .card p { font-size: 0.92rem; color: #cbd5e1; }
-    .pipeline { background: #1e293b; padding: 1.5rem; border-radius: 12px; border: 1px solid #334155; margin-bottom: 1.5rem; }
-    .pipeline h2 { font-size: 1.15rem; margin-bottom: 1rem; color: #f8fafc; }
-    .steps { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between; }
-    .step { flex: 1; min-width: 140px; background: #0f172a; padding: 0.9rem; border-radius: 8px; border: 1px solid #334155; text-align: center; font-size: 0.88rem; }
-    .step strong { display: block; color: #4ade80; margin-bottom: 0.25rem; }
-    footer { text-align: center; color: #64748b; font-size: 0.85rem; margin-top: 2rem; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0b1120; color: #e2e8f0; display: flex; min-height: 100vh; }
+    /* Sidebar App Navigation */
+    .sidebar { width: 240px; background: #0f172a; border-right: 1px solid #1e293b; padding: 1.5rem 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+    .brand { font-size: 1.15rem; font-weight: 800; color: #38bdf8; margin-bottom: 1.5rem; padding: 0 0.75rem; }
+    .nav-btn { background: transparent; border: none; color: #94a3b8; text-align: left; padding: 0.75rem 1rem; border-radius: 8px; cursor: pointer; font-size: 0.95rem; font-weight: 600; transition: 0.2s; }
+    .nav-btn:hover { background: #1e293b; color: #f8fafc; }
+    .nav-btn.active { background: #38bdf8; color: #0f172a; }
+    .sidebar-footer { margin-top: auto; padding-top: 1rem; border-top: 1px solid #1e293b; font-size: 0.8rem; color: #64748b; }
+    .sidebar-footer a { color: #38bdf8; text-decoration: none; }
+
+    /* Main Content Area */
+    .main { flex: 1; padding: 2rem; overflow-y: auto; }
+    .page { display: none; max-width: 850px; }
+    .page.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .badge { display: inline-block; background: #16a34a; color: #fff; padding: 0.3rem 0.85rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700; margin-bottom: 1rem; }
+    h1 { font-size: 1.8rem; margin-bottom: 0.5rem; color: #f8fafc; }
+    .subtitle { color: #94a3b8; margin-bottom: 1.5rem; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .card { background: #1e293b; padding: 1.25rem; border-radius: 12px; border: 1px solid #334155; }
+    .card h3 { color: #38bdf8; font-size: 0.95rem; margin-bottom: 0.4rem; }
+    .card .stat { font-size: 1.5rem; font-weight: 800; color: #f8fafc; }
+    .card p { font-size: 0.85rem; color: #cbd5e1; margin-top: 0.3rem; }
+
+    .step { background: #1e293b; padding: 1rem 1.25rem; border-radius: 10px; border-left: 4px solid #38bdf8; margin-bottom: 0.85rem; }
+    .step strong { color: #4ade80; }
+
+    pre { background: #0f172a; border: 1px solid #334155; padding: 1.25rem; border-radius: 10px; overflow-x: auto; font-size: 0.9rem; color: #a5f3fc; margin-bottom: 1rem; }
+    .btn { display: inline-block; background: #38bdf8; color: #0f172a; padding: 0.6rem 1.2rem; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 0.9rem; border: none; cursor: pointer; }
+
+    /* Mobile Responsive */
+    @media (max-width: 700px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; border-right: none; border-bottom: 1px solid #1e293b; padding: 1rem; }
+      .brand { width: 100%; margin-bottom: 0.5rem; }
+      .sidebar-footer { display: none; }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="badge">✓ CI/CD & DevSecOps Pipeline Active</div>
-      <h1>Automated System Health Check & DevSecOps</h1>
-      <p>End-to-end automated Linux health monitoring, Docker containerization, and vulnerability scanning deployed via GitHub Actions & GitHub Pages.</p>
-      <a class="btn btn-primary" href="https://github.com/23jr1a4421-kk/devops-scripting-devsecops" target="_blank">View GitHub Repo →</a>
-      <a class="btn btn-secondary" href="https://github.com/23jr1a4421-kk/devops-scripting-devsecops/actions" target="_blank">Live Pipeline Logs</a>
-    </header>
-
-    <div class="pipeline">
-      <h2>CI/CD & Security Workflow</h2>
-      <div class="steps">
-        <div class="step"><strong>1. Code Push</strong>Push to <code>main</code> branch</div>
-        <div class="step"><strong>2. Docker Build</strong>Lightweight <code>nginx:alpine</code></div>
-        <div class="step"><strong>3. Trivy Scan</strong>HIGH & CRITICAL checks</div>
-        <div class="step"><strong>4. Auto Deploy</strong>Live on GitHub Pages</div>
-      </div>
+  <aside class="sidebar">
+    <div class="brand">🛡️ DevSecOps App</div>
+    <button class="nav-btn active" onclick="showPage('overview', this)">📊 Overview</button>
+    <button class="nav-btn" onclick="showPage('pipeline', this)">⚙️ CI/CD Pipeline</button>
+    <button class="nav-btn" onclick="showPage('security', this)">🔒 Trivy Security</button>
+    <button class="nav-btn" onclick="showPage('script', this)">💻 Bash Script</button>
+    <div class="sidebar-footer">
+      Built by <b>23jr1a4421-kk</b><br/>
+      <a href="https://github.com/23jr1a4421-kk/devops-scripting-devsecops" target="_blank">GitHub Repository →</a>
     </div>
+  </aside>
 
-    <div class="grid">
-      <div class="card">
-        <h2>Bash Automation</h2>
-        <p>Uses <code>health_check.sh</code> to continuously monitor Linux disk utilization and trigger automated threshold alerts above 80%.</p>
+  <main class="main">
+    <!-- Page 1: Overview -->
+    <section id="overview" class="page active">
+      <div class="badge">✓ System & Pipeline Active</div>
+      <h1>Automated Health Check & DevSecOps</h1>
+      <p class="subtitle">Real-time portfolio web app showcasing automated Linux monitoring, Docker packaging, and Trivy security scanning.</p>
+      <div class="grid">
+        <div class="card"><h3>Pipeline Status</h3><div class="stat">PASSING</div><p>Verified via GitHub Actions</p></div>
+        <div class="card"><h3>Base Container</h3><div class="stat">nginx:alpine</div><p>Minimal lightweight image</p></div>
+        <div class="card"><h3>Disk Threshold</h3><div class="stat">80%</div><p>Automated Bash alert limit</p></div>
       </div>
-      <div class="card">
-        <h2>Containerization</h2>
-        <p>Packages the monitoring script inside a minimal, production-style <code>nginx:alpine</code> Docker image for fast, portable runs.</p>
-      </div>
-      <div class="card">
-        <h2>DevSecOps Security</h2>
-        <p>Every push triggers <b>GitHub Actions + Trivy</b> to automatically scan container images for security vulnerabilities before deployment.</p>
-      </div>
-    </div>
+      <a class="btn" href="https://github.com/23jr1a4421-kk/devops-scripting-devsecops" target="_blank">View Source Code →</a>
+    </section>
 
-    <footer>
-      Built & Deployed by <b>23jr1a4421-kk</b> • Powered by GitHub Actions & Trivy
-    </footer>
-  </div>
+    <!-- Page 2: CI/CD Pipeline -->
+    <section id="pipeline" class="page">
+      <h1>CI/CD Workflow</h1>
+      <p class="subtitle">Every push to the <code>main</code> branch automatically executes these 4 stages:</p>
+      <div class="step"><strong>Stage 1 — Code Push:</strong> Developer pushes updates to GitHub <code>main</code> branch.</div>
+      <div class="step"><strong>Stage 2 — Docker Build:</strong> Builds the <code>nginx:alpine</code> image using <code>Dockerfile</code>.</div>
+      <div class="step"><strong>Stage 3 — Security Scan:</strong> Trivy scans the container for <code>HIGH</code> & <code>CRITICAL</code> CVEs.</div>
+      <div class="step"><strong>Stage 4 — Auto Deploy:</strong> Publishes the live web app via GitHub Pages.</div>
+      <br/>
+      <a class="btn" href="https://github.com/23jr1a4421-kk/devops-scripting-devsecops/actions" target="_blank">Open Live Action Logs →</a>
+    </section>
+
+    <!-- Page 3: Security Scan -->
+    <section id="security" class="page">
+      <h1>Trivy Vulnerability Scan</h1>
+      <p class="subtitle">Automated container security checks integrated into GitHub Actions.</p>
+      <div class="grid">
+        <div class="card"><h3>Scanner Tool</h3><div class="stat">Trivy</div><p>Aqua Security open-source scanner</p></div>
+        <div class="card"><h3>Severity Filter</h3><div class="stat">HIGH / CRIT</div><p>Blocks critical image flaws</p></div>
+        <div class="card"><h3>Last Run</h3><div class="stat">GREEN ✓</div><p>Passed CI security gate</p></div>
+      </div>
+    </section>
+
+    <!-- Page 4: Bash Script -->
+    <section id="script" class="page">
+      <h1>Health Check Script</h1>
+      <p class="subtitle">Automated Linux disk usage monitoring script (<code>health_check.sh</code>).</p>
+      <pre id="codeBlock">#!/bin/bash
+THRESHOLD=80
+USAGE=$(df / | grep / | awk '{ print $5 }' | sed 's/%//g')
+
+if [ "$USAGE" -gt "$THRESHOLD" ]; then
+  echo "ALERT: Disk usage is at ${USAGE}% (Threshold: ${THRESHOLD}%)"
+else
+  echo "OK: Disk usage is healthy at ${USAGE}%"
+fi</pre>
+      <button class="btn" onclick="copyCode()">Copy Script</button>
+    </section>
+  </main>
+
+  <script>
+    function showPage(pageId, btn) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+      btn.classList.add('active');
+    }
+    function copyCode() {
+      navigator.clipboard.writeText(document.getElementById('codeBlock').innerText);
+      alert('Bash script copied!');
+    }
+  </script>
 </body>
 </html>
