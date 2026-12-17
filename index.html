@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Automated Health Check System</title>
+  <title>SysPulse — System Health Check & DevSecOps App</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -33,8 +33,8 @@
     body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; transition: background 0.2s, color 0.2s; }
 
     /* Sidebar Navigation */
-    .sidebar { width: 260px; background: var(--sidebar); border-right: 1px solid var(--border); padding: 1.5rem 1rem; display: flex; flex-direction: column; gap: 0.4rem; }
-    .brand { font-size: 1.05rem; font-weight: 800; color: var(--accent); margin-bottom: 1.25rem; padding: 0 0.5rem; display: flex; align-items: center; gap: 0.5rem; line-height: 1.3; }
+    .sidebar { width: 250px; background: var(--sidebar); border-right: 1px solid var(--border); padding: 1.5rem 1rem; display: flex; flex-direction: column; gap: 0.4rem; }
+    .brand { font-size: 1.2rem; font-weight: 800; color: var(--accent); margin-bottom: 1.25rem; padding: 0 0.75rem; display: flex; align-items: center; gap: 0.5rem; }
     .brand span { color: var(--heading); }
     .nav-btn { background: transparent; border: none; color: var(--muted); text-align: left; padding: 0.75rem 1rem; border-radius: 8px; cursor: pointer; font-size: 0.92rem; font-weight: 600; transition: 0.2s; }
     .nav-btn:hover { background: var(--border); color: var(--heading); }
@@ -112,7 +112,7 @@
 </head>
 <body>
   <aside class="sidebar">
-    <div class="brand">🩺 <span>Automated Health Check System</span></div>
+    <div class="brand">🩺 <span>SysPulse</span></div>
     <button class="nav-btn active" onclick="showPage('overview', this)">📊 Health Dashboard</button>
     <button class="nav-btn" onclick="showPage('disk', this)">💾 Disk & Storage</button>
     <button class="nav-btn" onclick="showPage('compute', this)">⚡ CPU & Memory</button>
@@ -128,7 +128,7 @@
   <main class="main">
     <div class="topbar">
       <div>
-        <h1>Automated Health Check System</h1>
+        <h1>System Health Check App</h1>
         <p class="subtitle">Automated Linux diagnostics, Docker container health & Trivy CI/CD status</p>
       </div>
       <div class="controls">
@@ -273,7 +273,7 @@ fi</pre>
     let logFilter = 'ALL';
 
     const logs = [
-      { level: 'INFO', time: 'System', text: 'Initializing Automated Health Check System agent...' },
+      { level: 'INFO', time: 'System', text: 'Initializing SysPulse Health Check Agent...' },
       { level: 'OK', time: 'System', text: 'Root disk usage (/) is at 64% (Threshold: 80%)' },
       { level: 'WARN', time: 'System', text: '/var/log partition reached 78% — log rotation recommended' },
       { level: 'OK', time: 'System', text: 'Memory utilization healthy at 52% (2.1 GB / 4.0 GB)' },
@@ -319,9 +319,9 @@ fi</pre>
     }
 
     function runHealthCheck() {
-      currentDisk = Math.floor(Math.random() * 42) + 48;
-      currentCpu = Math.floor(Math.random() * 45) + 15;
-      currentRam = Math.floor(Math.random() * 35) + 38;
+      currentDisk = Math.floor(Math.random() * 42) + 48; // 48-89%
+      currentCpu = Math.floor(Math.random() * 45) + 15;  // 15-59%
+      currentRam = Math.floor(Math.random() * 35) + 38;  // 38-72%
       const now = new Date().toLocaleTimeString();
 
       document.getElementById('ov-disk').innerText = currentDisk + '%';
@@ -391,11 +391,11 @@ fi</pre>
     }
 
     function downloadReport() {
-      const report = `=== Automated Health Check System Report ===\nGenerated: ${new Date().toLocaleString()}\nDisk Usage (/): ${currentDisk}% (Threshold: ${threshold}%)\nCPU Load: ${currentCpu}%\nMemory Usage: ${currentRam}%\nTrivy Security Scan: PASS (0 Critical CVEs)\nStatus: ${currentDisk > threshold ? 'ALERT' : 'HEALTHY'}\n`;
+      const report = `=== SysPulse Health Check Report ===\nGenerated: ${new Date().toLocaleString()}\nDisk Usage (/): ${currentDisk}% (Threshold: ${threshold}%)\nCPU Load: ${currentCpu}%\nMemory Usage: ${currentRam}%\nTrivy Security Scan: PASS (0 Critical CVEs)\nStatus: ${currentDisk > threshold ? 'ALERT' : 'HEALTHY'}\n`;
       const blob = new Blob([report], { type: 'text/plain' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'health-check-report.txt';
+      a.download = 'syspulse-health-report.txt';
       a.click();
     }
 
